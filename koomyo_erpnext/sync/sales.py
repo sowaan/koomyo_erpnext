@@ -324,6 +324,9 @@ def add_order_line(
 	]
 	chosen = [escape_html(n) for n in chosen if n]
 	description = escape_html(label) + (" — " + ", ".join(chosen) if chosen else "")
+	includes = fixed_contents(line)
+	if includes:
+		description += " — " + _("Includes: {0}").format(includes)
 	if line.get("list_price") is None:
 		description += " — " + _("price before discount not recorded by Koomyo")
 
@@ -361,6 +364,21 @@ def note_srb(doc, order: dict):
 		doc.koomyo_srb_link = link[:140]
 	if isinstance(status, str):
 		doc.koomyo_srb_status = status[:140]
+
+
+def fixed_contents(line: dict) -> str:
+	"""What a fixed deal contains (`combo_includes`), as plain text: "Pizza (Small) x1, Cola x2".
+
+	The list is kept on the order by Koomyo, so a later edit of the deal does not change an old order. It is
+	only written on the line (the deal is one invoice row at Koomyo's price); stock is Koomyo's own deduction.
+	"""
+	parts = []
+	for item in line.get("combo_includes") or []:
+		if not isinstance(item, dict) or not item.get("name"):
+			continue
+		size = f" ({item['size']})" if item.get("size") else ""
+		parts.append(escape_html(f"{item['name']}{size} x{item.get('quantity') or 1}"))
+	return ", ".join(parts)
 
 
 def order_customer(connection, order: dict) -> str:

@@ -78,7 +78,6 @@
   "stock_deduction_since",
   "stock_deduction_before",
   "sync_packaging",
-  "packaging_cursor",
   "cb_stock",
   "cogs_account",
   "stock_adjustment_account",
@@ -1142,14 +1141,7 @@
    "label": "Book Packaging Used",
    "default": "0",
    "depends_on": "sync_stock",
-   "description": "Koomyo takes packaging (boxes, sachets, napkins) out of stock in separate movements that the daily usage and the per-order deductions do not include. With this on, they are read every few minutes and booked per order: a Material Issue for what an order took, a Material Receipt for what a cancel gave back. Off: packaging stock only ever goes up here. Needs the Opening Stock Date."
-  },
-  {
-   "fieldname": "packaging_cursor",
-   "fieldtype": "Data",
-   "hidden": 1,
-   "read_only": 1,
-   "label": "Packaging Read Up To"
+   "description": "Koomyo takes packaging (boxes, sachets, napkins) out of stock separately from the food: its daily usage and per-order deductions do not include it. With this on, each stock.packaging_used event becomes one Stock Entry per order: a Material Issue for what the order took, a Material Receipt for what a cancel gave back. Off: packaging stock only ever goes up here. Needs the Opening Stock Date. Packaging is booked from this event only, never from the daily usage's packaging section."
   }
  ],
  "links": [

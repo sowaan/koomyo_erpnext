@@ -503,6 +503,60 @@ class TestSalesInvoice(SalesTestCase):
 		)
 		self.assertEqual(self.book(later).status, "Done", "still bookable after the menu load")
 
+	def test_a_fixed_deal_names_what_it_contains_on_the_invoice_line(self):
+		"""Koomyo's `combo_includes`: the fixed items of a deal, kept on the order; the deal stays one row at its price."""
+		event = order_event(
+			lines=[
+				{
+					"item_id": None,
+					"combo_id": "combo-lunch",
+					"name": "Lunch Deal",
+					"size": None,
+					"size_id": None,
+					"quantity": 1,
+					"unit_price": "600.00",
+					"line_total": "600.00",
+					"combo_selections": [],
+					"combo_includes": [
+						{
+							"item_id": "menu-1",
+							"size_id": "size-S",
+							"name": "Zinger <b>Burger</b>",
+							"size": "Small",
+							"quantity": 1,
+						},
+						{"item_id": "menu-2", "size_id": None, "name": "Cola", "size": None, "quantity": 2},
+					],
+				}
+			],
+			payments=[("cash", "690.00")],
+			items_subtotal="600.00",
+			tax="90.00",
+			total="690.00",
+			amount_due="690.00",
+			amount_paid="690.00",
+		)
+		log = self.book(event)
+		self.assertEqual(log.status, "Done", (log.message, (log.error or "")[-300:]))
+		(row,) = self.invoice().items
+		self.assertIn("Includes: Zinger &lt;b&gt;Burger&lt;/b&gt; (Small) x1, Cola x2", row.description)
+		self.assertEqual(D(str(row.rate)).quantize(D("0.01")), D("600.00"))
+		self.assertMoney(self.invoice().grand_total, "690.00")
+
+	def test_a_line_with_an_empty_combo_includes_is_unchanged(self):
+		event = order_event(
+			order_id="plain-1",
+			lines=[{"quantity": 1, "unit_price": "630.00", "line_total": "630.00", "combo_includes": []}],
+			payments=[("cash", "724.50")],
+			items_subtotal="630.00",
+			tax="94.50",
+			total="724.50",
+			amount_due="724.50",
+			amount_paid="724.50",
+		)
+		self.assertEqual(self.book(event).status, "Done")
+		self.assertNotIn("Includes", self.invoice("plain-1").items[0].description)
+
 	def test_free_order_books_at_zero_not_the_price_list(self):
 		# Koomyo sold a complimentary item: 0.00 due, 0.00 paid. ERPNext must not re-price it.
 		event = order_event(
