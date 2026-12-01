@@ -77,6 +77,8 @@
   "stock_deduction",
   "stock_deduction_since",
   "stock_deduction_before",
+  "sync_packaging",
+  "packaging_cursor",
   "cb_stock",
   "cogs_account",
   "stock_adjustment_account",
@@ -1133,6 +1135,21 @@
    "label": "Packaging Charge Account",
    "options": "Account",
    "description": "Income account for what the customer was charged for packaging (amounts.packaging_charge). Needed once an order carries one."
+  },
+  {
+   "fieldname": "sync_packaging",
+   "fieldtype": "Check",
+   "label": "Book Packaging Used",
+   "default": "0",
+   "depends_on": "sync_stock",
+   "description": "Koomyo takes packaging (boxes, sachets, napkins) out of stock in separate movements that the daily usage and the per-order deductions do not include. With this on, they are read every few minutes and booked per order: a Material Issue for what an order took, a Material Receipt for what a cancel gave back. Off: packaging stock only ever goes up here. Needs the Opening Stock Date."
+  },
+  {
+   "fieldname": "packaging_cursor",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "read_only": 1,
+   "label": "Packaging Read Up To"
   }
  ],
  "links": [

@@ -618,6 +618,13 @@ def schedule_catch_up():
 			deduplicate=True,
 			connection_name=name,
 		)
+		frappe.enqueue(
+			"koomyo_erpnext.sync.packaging.sync_packaging",
+			queue="long",
+			job_id=f"koomyo-packaging-sync-{frappe.local.site}-{name}",
+			deduplicate=True,
+			connection_name=name,
+		)
 		enqueue_processing(name)
 
 
@@ -789,6 +796,7 @@ from koomyo_erpnext.sync import (
 	ingredients_out,
 	item_units,
 	order_stock,
+	packaging,
 	purchase_edits,
 	purchase_orders,
 	purchase_requests,
